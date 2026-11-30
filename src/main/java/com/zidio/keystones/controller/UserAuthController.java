@@ -1,8 +1,11 @@
 
 package com.zidio.keystones.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.zidio.keystones.dto.AuthResponseDTO;
@@ -10,6 +13,8 @@ import com.zidio.keystones.dto.ForgotPasswordDTO;
 import com.zidio.keystones.dto.LoginRequestDTO;
 import com.zidio.keystones.dto.RegisterRequestDTO;
 import com.zidio.keystones.dto.ResetPasswordDTO;
+import com.zidio.keystones.dto.UpdateUserRoleDTO;
+import com.zidio.keystones.dto.UserDTO;
 import com.zidio.keystones.service.UserAuthService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -66,5 +71,37 @@ public class UserAuthController {
         String authHeader = request.getHeader("Authorization");
 
         return ResponseEntity.ok(userService.logout(authHeader));
+    }
+
+    /**
+     * Authenticated user profile used by the React app to hydrate RBAC state.
+     */
+    @GetMapping("/me")
+    public ResponseEntity<UserDTO> me() {
+
+        return ResponseEntity.ok(userService.getCurrentUser());
+    }
+
+    /**
+     * Admin only: list every registered account.
+     */
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('VIEW_USER')")
+    @GetMapping("/users")
+    public ResponseEntity<List<UserDTO>> getUsers() {
+
+        return ResponseEntity.ok(userService.getAllUsers());
+    }
+
+    /**
+     * Admin only: promote / change the role of an account.
+     */
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('UPDATE_USER')")
+    @PatchMapping("/users/{id}/role")
+    public ResponseEntity<UserDTO> updateUserRole(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateUserRoleDTO updateUserRole) {
+
+        return ResponseEntity.ok(
+                userService.updateUserRole(id, updateUserRole.getRole()));
     }
 }

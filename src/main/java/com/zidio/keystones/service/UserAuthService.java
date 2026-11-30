@@ -6,8 +6,13 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -21,10 +26,14 @@ import com.zidio.keystones.dto.ForgotPasswordDTO;
 import com.zidio.keystones.dto.LoginRequestDTO;
 import com.zidio.keystones.dto.RegisterRequestDTO;
 import com.zidio.keystones.dto.ResetPasswordDTO;
+import com.zidio.keystones.dto.UserDTO;
 import com.zidio.keystones.entity.UserAuth;
+import com.zidio.keystones.enums.Permission;
 import com.zidio.keystones.enums.Role;
 import com.zidio.keystones.repository.UserAuthRepo;
 import com.zidio.keystones.security.JWTTokenUtil;
+import com.zidio.keystones.security.RoleBasedPermission;
+import com.zidio.keystones.security.SecurityUtils;
 import com.zidio.keystones.security.TokenKillService;
 
 import lombok.RequiredArgsConstructor;
@@ -234,6 +243,74 @@ public class UserAuthService {
         tokenKillService.blackListToken(token);
 
         return "Logout successful. Token has been revoked.";
+    }
+
+    // ================= CURRENT USER (/me) =================
+
+    @Transactional(readOnly = true)
+    public UserDTO getCurrentUser() {
+
+        String email = SecurityUtils.currentUserEmail();
+
+        UserAuth user = repo.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Authenticated user not found"
+                ));
+
+        return mapUser(user);
+    }
+
+    // ================= LIST USERS (ADMIN) =================
+
+    @Transactional(readOnly = true)
+    public List<UserDTO> getAllUsers() {
+
+        return repo.findAll()
+                .stream()
+                .sorted(Comparator.comparing(UserAuth::getId))
+                .map(this::mapUser)
+                .toList();
+    }
+
+    // ================= ASSIGN ROLE (ADMIN) =================
+
+    @Transactional
+    public UserDTO updateUserRole(Long id, Role role) {
+
+        if (role == null) {
+            throw new IllegalArgumentException("Role is required");
+        }
+
+        UserAuth user = repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "User not found: " + id));
+
+        user.setRole(role);
+
+        return mapUser(repo.save(user));
+    }
+
+    // ================= ENTITY TO DTO =================
+
+    private UserDTO mapUser(UserAuth user) {
+
+        Set<Permission> permissions = RoleBasedPermission
+                .getRoleBasedPermission()
+                .getOrDefault(user.getRole(), Set.of());
+
+        return UserDTO.builder()
+                .id(user.getId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .role(user.getRole())
+                .permissions(permissions.stream()
+                        .map(Enum::name)
+                        .collect(Collectors.toCollection(
+                                LinkedHashSet::new)))
+                .build();
     }
 
     // ================= TOKEN HASHING =================
