@@ -108,10 +108,12 @@ export default function Login() {
           </p>
         </div>
 
-        <p className="mt-4 rounded-lg bg-white/70 px-3 py-2 text-center text-xs text-slate-500">
-          Default administrator: <strong>admin@keystones.com</strong> /{" "}
-          <strong>Admin@1234</strong>
-        </p>
+        {import.meta.env.DEV ? (
+          <p className="mt-4 rounded-lg bg-white/70 px-3 py-2 text-center text-xs text-slate-500">
+            Default administrator: <strong>admin@keystones.com</strong> /{" "}
+            <strong>Admin@1234</strong>
+          </p>
+        ) : null}
       </div>
     </div>
   );
