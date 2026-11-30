@@ -3,7 +3,6 @@ package com.zidio.keystones.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -476,12 +475,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 
         List<WorkOrder> orders = workOrderRepo.findAll();
 
-        Map<String, Long> statusCounts = new EnumMap<>(WorkStatus.class)
-                .entrySet()
-                .stream()
-                .collect(Collectors.toMap(
-                        entry -> entry.getKey().name(),
-                        entry -> 0L));
+        Map<String, Long> statusCounts = new LinkedHashMap<>();
 
         for (WorkStatus status : WorkStatus.values()) {
             statusCounts.put(status.name(), 0L);
