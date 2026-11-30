@@ -50,7 +50,7 @@ export default function Users() {
     setBusyId(row.id);
     setError("");
     try {
-      await call(api, EP.auth.updateRole, {
+      await call(api, EP.auth.userRole, {
         params: { id: row.id },
         body: { role },
       });
