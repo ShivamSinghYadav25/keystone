@@ -85,14 +85,56 @@ export const TRANSITION_AUTHORITY = {
 };
 
 export const NAV_ITEMS = [
-  { to: "/", label: "Dashboard", icon: "LayoutDashboard", roles: null, permission: "VIEW_DASHBOARD" },
-  { to: "/work-orders", label: "Work Orders", icon: "ClipboardList", permission: "VIEW_WO" },
-  { to: "/work-history", label: "Work History", icon: "History", permission: "VIEW_WO" },
-  { to: "/customers", label: "Customers", icon: "Building2", permission: "VIEW_CUSTOMER" },
-  { to: "/sites", label: "Sites", icon: "MapPin", permission: "VIEW_SITE" },
-  { to: "/technicians", label: "Technicians", icon: "Wrench", permission: "VIEW_WO" },
-  { to: "/notifications", label: "Notifications", icon: "Mail", permission: "SEND_NOTIFICATION" },
-  { to: "/users", label: "Users & Roles", icon: "Users", roles: ["ADMIN"] },
+  {
+    to: "/",
+    label: "Dashboard",
+    icon: "LayoutDashboard",
+    permissions: ["VIEW_DASHBOARD", "VIEW_WO"],
+  },
+  {
+    to: "/work-orders",
+    label: "Work Orders",
+    customerLabel: "My Requests",
+    icon: "ClipboardList",
+    permissions: ["VIEW_WO", "VIEW_OWN_REQUEST"],
+  },
+  {
+    to: "/work-history",
+    label: "Work History",
+    icon: "History",
+    permissions: ["VIEW_WO"],
+  },
+  {
+    to: "/customers",
+    label: "Customers",
+    icon: "Building2",
+    permissions: ["VIEW_CUSTOMER"],
+  },
+  {
+    to: "/sites",
+    label: "Sites",
+    icon: "MapPin",
+    permissions: ["VIEW_SITE"],
+  },
+  {
+    to: "/technicians",
+    label: "Technicians",
+    icon: "Wrench",
+    permissions: ["VIEW_WO"],
+  },
+  {
+    to: "/notifications",
+    label: "Notifications",
+    icon: "Mail",
+    permissions: ["SEND_NOTIFICATION"],
+  },
+  {
+    to: "/users",
+    label: "Users & Roles",
+    icon: "Users",
+    roles: ["ADMIN"],
+    permissions: [],
+  },
 ];
 
 export function formatDate(value) {
