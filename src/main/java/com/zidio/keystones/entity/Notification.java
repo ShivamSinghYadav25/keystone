@@ -22,6 +22,8 @@ public class Notification {
 	private String subject;
 	private String message;
 	private String eventType;
+
+	@Builder.Default
 	private LocalDateTime sentAt=LocalDateTime.now();
 	public Long getId() {
 		return id;

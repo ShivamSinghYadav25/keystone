@@ -18,7 +18,7 @@ public class EmailController {
 
     private final EmailService emailService;
 
-    @PreAuthorize("hasAuthority('SEND_NOTIFICATION')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('SEND_NOTIFICATION')")
     @PostMapping("/notify")
     public ResponseEntity<String> notification(
             @RequestBody EmailLogsDTO emailLog) {

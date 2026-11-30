@@ -26,5 +26,7 @@ public class EmailLogs {
     private String body;
 
     private boolean sentStatus;
+
+    @Builder.Default
     private LocalDateTime sentAt = LocalDateTime.now();
 }

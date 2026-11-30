@@ -17,7 +17,7 @@ public class NotficationController {
 
     private final NotificationService notificationService;
 
-    @PreAuthorize("hasAuthority('SEND_NOTIFICATION')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('SEND_NOTIFICATION')")
     @PostMapping("/send")
     public ResponseEntity<String> sendNotification(
             @RequestBody NotificationDTO notification) {

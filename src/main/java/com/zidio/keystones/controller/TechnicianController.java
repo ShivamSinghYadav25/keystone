@@ -21,7 +21,7 @@ public class TechnicianController {
 
     private final TechnicianService technicianService;
 
-    @PreAuthorize("hasAuthority('CREATE_USER')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('CREATE_USER')")
     @PostMapping("/create")
     public ResponseEntity<Technician> createTechnician(
             @RequestBody Technician technician) {
@@ -30,7 +30,7 @@ public class TechnicianController {
                 .body(technicianService.createTechnician(technician));
     }
 
-    @PreAuthorize("hasAuthority('VIEW_USER')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('VIEW_USER')")
     @GetMapping("/getTechnician/{id}")
     public ResponseEntity<Technician> getTechnician(
             @PathVariable Long id) {
@@ -39,7 +39,7 @@ public class TechnicianController {
                 technicianService.getTechnician(id));
     }
 
-    @PreAuthorize("hasAuthority('VIEW_USER')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('VIEW_USER') or hasAuthority('VIEW_WO') or hasAuthority('ASSIGN_WO')")
     @GetMapping("/all")
     public ResponseEntity<List<Technician>> getAllTechnician() {
 
@@ -47,7 +47,7 @@ public class TechnicianController {
                 technicianService.getAllTechnician());
     }
 
-    @PreAuthorize("hasAuthority('UPDATE_USER')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('UPDATE_USER')")
     @PutMapping("/update/{id}")
     public ResponseEntity<Technician> update(
             @PathVariable Long id,
@@ -57,7 +57,7 @@ public class TechnicianController {
                 technicianService.updateTechnician(id, technician));
     }
 
-    @PreAuthorize("hasAuthority('DELETE_USER')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DELETE_USER')")
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id) {
